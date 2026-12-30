@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid));
+    }
+    // Setiap orang hanya bisa membaca dan mengubah datanya sendiri.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /tiket/{kode} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+    // Admin ditandai lewat Firebase Console; tidak bisa dibuat dari aplikasi.
+    match /admin/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /jadwal/{id} {
+      allow read: if request.auth != null;
+      allow write: if admin();
+    }
+    // Admin membaca semua pesanan, dan hanya mengubah status dan tanda naik.
+    match /{path=**}/tiket/{kode} {
+      allow read: if admin();
+    }
+    match /users/{uid}/tiket/{kode} {
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['akhir', 'naik']);
+    }
+    // Antrean: hanya waktu masuk, ditulis oleh pemiliknya.
+    match /antrean/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['masuk'])
+        && request.resource.data.masuk == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // Jumlah kursi terpesan: dipakai bersama, naik paling banyak 2 sekali simpan.
+    match /kursi/{id} {
+      // Admin mengembalikan kursi saat membatalkan pesanan.
+      allow write: if admin();
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['terpesan'])
+        && request.resource.data.terpesan is int
+        && request.resource.data.terpesan >= 1
+        && request.resource.data.terpesan <= 2;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['terpesan'])
+        && request.resource.data.terpesan is int
+        && request.resource.data.terpesan > resource.data.terpesan
+        && request.resource.data.terpesan <= resource.data.terpesan + 2
+        && request.resource.data.terpesan <= 500;
+    }
+  }
+}

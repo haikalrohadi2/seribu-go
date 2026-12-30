@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "538953870666",
+    "project_id": "seribugo",
+    "storage_bucket": "seribugo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:538953870666:android:33db5dbcc4f35d1caf25b3",
+        "android_client_info": {
+          "package_name": "com.example.seribu_go"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCPKZGlEfrQGTFaCuUVMqagcK3aFyPKjhU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
